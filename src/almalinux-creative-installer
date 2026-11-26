@@ -97,7 +97,7 @@ APPS = [
     {"id": "appimagelauncher",  "name": "AppImageLauncher", "type": "dnf", "pkg": "appimagelauncher",
      "install_target": APPIMAGELAUNCHER_RPM_URL,                                                                                        "category": "Productivity",        "el": [10]},
     {"id": "artcraft",          "name": "ArtCraft Launcher", "type": "artcraft", "icon_appid": "ai.storyteller.artcraft-launcher",
-     "disclaimer": ARTCRAFT_DISCLAIMER,                                                                                                  "category": "Productivity"},
+     "disclaimer": ARTCRAFT_DISCLAIMER,                                                                                                  "category": "Productivity",        "el": [10]},
     {"id": "drawio",            "name": "draw.io",          "type": "flatpak", "appid": "com.jgraph.drawio.desktop",                    "category": "Productivity"},
     {"id": "krusader",          "name": "Krusader",         "type": "dnf",     "pkg": "krusader",                                       "category": "Productivity"},
     {"id": "libreoffice",       "name": "LibreOffice",      "type": "flatpak", "appid": "org.libreoffice.LibreOffice",                  "category": "Productivity"},
@@ -118,7 +118,7 @@ APPS = [
     # 3D
     {"id": "3dcoat",            "name": "3DCoat",           "type": "3dcoat",                                                           "category": "3D"},
     {"id": "blender",           "name": "Blender",          "type": "dnf",     "pkg": "blender",  "icon_appid": "org.blender.Blender",  "category": "3D",                          "el": [9]},
-    {"id": "f3d",               "name": "F3D",              "type": "f3d",                                                               "category": "3D"},
+    {"id": "f3d",               "name": "F3D",              "type": "f3d",                                                               "category": "3D",                          "el": [10]},
     {"id": "freecad",           "name": "FreeCAD",          "type": "flatpak", "appid": "org.freecad.FreeCAD",                          "category": "3D"},
     {"id": "hdrlightstudio",    "name": "HDR Light Studio", "type": "hdrlightstudio",                                                    "category": "3D"},
     {"id": "instamaterial",     "name": "InstaMaterial",    "type": "instamaterial",                                                    "category": "3D"},
