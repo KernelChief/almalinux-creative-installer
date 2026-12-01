@@ -1296,15 +1296,17 @@ install_silhouette() {
   [[ -f "${extracted_dir}/install_silhouette.sh" ]] || { echo "ERROR: install_silhouette.sh not found in extracted tarball" >&2; exit 2; }
   chmod +x "${extracted_dir}/install_silhouette.sh"
 
-  # install_silhouette.sh pages through a EULA and then asks for a "yes"
-  # to accept before it will unpack the payload. The GUI runs this helper
-  # via pkexec with no terminal attached, so that prompt would otherwise
-  # hang forever waiting for input nobody can type; auto-accept it here.
-  # "yes yes" is piped so it keeps answering past multiple prompts; "|| true"
-  # keeps its SIGPIPE exit (once install_silhouette.sh is done reading) from
-  # tripping `pipefail` and masking install_silhouette.sh's real exit status.
+  # install_silhouette.sh shows a EULA (PAGER=cat dumps it instead of
+  # paging), asks "yes" to accept it, then asks for an Enter keypress to
+  # continue before it unpacks the payload. The GUI runs this helper via
+  # pkexec with no terminal attached, so those prompts would otherwise hang
+  # forever; feed exactly those two answers and then close stdin (EOF).
+  # An earlier version piped an unbounded `yes`, which kept feeding input
+  # forever past the two expected prompts; once install_silhouette.sh moved
+  # on to something else that also reads stdin, the endless stream drove it
+  # into a runaway loop that crashed the QA VM. Two lines, then EOF.
   log "Running Silhouette's own unpack script (auto-accepting its EULA prompt)..."
-  (cd "${extracted_dir}" && export PAGER=cat && { yes yes || true; } | ./install_silhouette.sh)
+  (cd "${extracted_dir}" && export PAGER=cat && printf 'yes\n\n' | ./install_silhouette.sh)
 
   # install_silhouette.sh unpacks into a nested Silhouette-20XX folder
   # alongside itself; relocate that payload to a stable, version-agnostic path.
