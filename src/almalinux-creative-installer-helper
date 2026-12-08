@@ -1329,9 +1329,21 @@ install_silhouette() {
   chown -R "${user}:${user}" "${install_dir}"
   chmod +x "${install_dir}/silhouette"
 
-  # Wrapper so Silhouette can find its own lib/resource directories
+  # Wrapper so Silhouette can find its own lib/plugins directories. A bare
+  # `cd + exec` let Qt's xcb platform plugin load from the system instead of
+  # Silhouette's bundled ${install_dir}/plugins, mismatching the system
+  # plugin against the bundled Qt core libs in ${install_dir}/lib; that
+  # produced a nonsensical QSurfaceFormat probe and "Could not initialize
+  # GLX" on launch even on systems where GLX itself works fine for other
+  # apps. Point Qt and the dynamic linker at Silhouette's own bundle first.
   local wrapper="/opt/silhouette.sh"
-  printf '#!/bin/bash\ncd "%s" && ./silhouette "$@"\n' "${install_dir}" > "${wrapper}"
+  cat > "${wrapper}" <<WRAPPER_EOF
+#!/bin/bash
+DIR="${install_dir}"
+export LD_LIBRARY_PATH="\${DIR}/lib:\${LD_LIBRARY_PATH:-}"
+export QT_PLUGIN_PATH="\${DIR}/plugins"
+cd "\${DIR}" && ./silhouette "\$@"
+WRAPPER_EOF
   chmod +x "${wrapper}"
 
   # Symlink in /usr/bin
