@@ -56,7 +56,7 @@ enable_rpmfusion_nonfree() {
     exit 4
   fi
   local pkgs=("https://mirrors.rpmfusion.org/nonfree/el/rpmfusion-nonfree-release-${el_version}.noarch.rpm")
-  if ! dnf repolist --enabled 2>/dev/null | grep -q "^rpmfusion-free"; then
+  if ! grep -q "^rpmfusion-free" < <(dnf repolist --enabled 2>/dev/null); then
     pkgs=("https://mirrors.rpmfusion.org/free/el/rpmfusion-free-release-${el_version}.noarch.rpm" "${pkgs[@]}")
   fi
   dnf -y install "${pkgs[@]}"
@@ -77,7 +77,7 @@ enable_nvidia_drivers() {
     echo "ERROR: AlmaLinux native NVIDIA driver repo requires EL9 or newer (detected: EL${el_version})." >&2
     exit 6
   fi
-  if ! lspci 2>/dev/null | grep -qi nvidia; then
+  if ! grep -qi nvidia < <(lspci 2>/dev/null); then
     echo "ERROR: No NVIDIA GPU detected on this system. Aborting driver install." >&2
     exit 5
   fi
@@ -1672,7 +1672,7 @@ _find_main_executable() {
     case "$(basename "${f}")" in
       install*|setup*|uninstall*|*.sh|*.py) continue ;;
     esac
-    if file "${f}" 2>/dev/null | grep -q 'ELF.*executable'; then
+    if grep -q 'ELF.*executable' < <(file "${f}" 2>/dev/null); then
       echo "${f}"
       return 0
     fi
@@ -1913,7 +1913,7 @@ install_gnome_ui() {
 
   log "Installing Nautilus copy-path extension..."
   mkdir -p /usr/share/nautilus-python/extensions
-  cp -r "${data_dir}/nautilus-extensions/nautilus-copy-path" /usr/share/nautilus-python/extensions/
+  cp -R "${data_dir}/nautilus-extensions/nautilus-copy-path" /usr/share/nautilus-python/extensions/
   cp "${data_dir}/nautilus-extensions/nautilus-copy-path.py" /usr/share/nautilus-python/extensions/
 
   log "Installing GNOME shell extensions..."
@@ -1922,7 +1922,7 @@ install_gnome_ui() {
     [[ -d "${ext_dir}" ]] || continue
     ext_name="$(basename "${ext_dir}")"
     log "  ${ext_name}"
-    cp -r "${ext_dir}" /usr/share/gnome-shell/extensions/
+    cp -R "${ext_dir}" /usr/share/gnome-shell/extensions/
     for schema in "${ext_dir}schemas/"*.gschema.xml; do
       [[ -f "${schema}" ]] && cp "${schema}" /usr/share/glib-2.0/schemas/ || true
     done
